@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efe5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Milk Calc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Milk Calculator｜ミルク計量アシスト</title>
+<style>
+:root{--bg:#f7efe5;--card:#fffdf9;--ink:#3d352e;--muted:#8b8075;--accent:#b7794d;--accent2:#e8c8a9;--line:#eadfd3;--green:#527b62}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f7efe5,#fbf8f3 360px);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+main{max-width:520px;margin:auto;padding:22px 16px 48px}
+header{text-align:center;padding:14px 0 20px} .mark{font-size:34px}h1{font-size:25px;margin:5px 0 3px;letter-spacing:.02em}.sub{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #6b4b2b0a}
+h2{font-size:14px;margin:0 0 13px;color:#655548}.field{display:flex;gap:10px;align-items:center}
+select,input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px;color:var(--ink);font-size:16px;min-width:0}
+select:focus,input:focus,button:focus{outline:2px solid #d6a77f;outline-offset:2px}
+.amount{display:flex;align-items:center;justify-content:center;gap:10px;margin:5px 0 12px}
+.amount input{font-size:30px;font-weight:750;text-align:center;max-width:180px;padding:9px}
+.amount span{font-weight:700;color:var(--muted)}
+.stepper{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+button{border:0;border-radius:12px;background:#f1e5d8;color:#684b36;padding:11px 14px;font-size:14px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);color:white;width:100%;padding:14px}
+button.small{padding:8px 11px;font-size:12px}
+.result{background:#f7f0e8;border-radius:18px;padding:17px;text-align:center}
+.result .big{font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--green);margin:3px 0}
+.result .unit{font-size:13px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:12px}
+.metric b{display:block;font-size:22px;margin-top:4px}.metric span{font-size:11px;color:var(--muted)}
+.note{font-size:12px;line-height:1.65;color:#796e63;margin:12px 2px 0}
+.warn{background:#fff4e8;border:1px solid #efd2b2;color:#80542f;padding:11px;border-radius:12px;font-size:12px;line-height:1.6;margin-top:12px}
+.tabs{display:flex;gap:7px;margin:15px 0}.tabs button{flex:1;background:#eee4d9}.tabs button.active{background:#6d5543;color:white}
+.hidden{display:none!important}.history-item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}.history-item:last-child{border:0}
+label{font-size:12px;color:var(--muted);display:block;margin:10px 0 6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+footer{text-align:center;font-size:11px;color:var(--muted);line-height:1.7;padding:14px}
+a{color:#95613d}
+</style>
+</head>
+<body>
+<main>
+<header><div class="mark">🍼</div><h1>Milk Calculator</h1><div class="sub">ミルク計量アシスト</div></header>
+
+<section class="card">
+<h2>① 粉ミルクの商品</h2>
+<select id="product"></select>
+<div class="note" id="productInfo"></div>
+</section>
+
+<section class="card">
+<h2>② 作りたい「できあがり量」</h2>
+<div class="amount"><input id="volume" type="number" min="20" max="1000" step="20" value="160" inputmode="numeric"><span>ml</span></div>
+<div class="stepper">
+<button class="small" data-add="-40">−40</button><button class="small" data-add="-20">−20</button><button class="small" data-add="20">＋20</button><button class="small" data-add="40">＋40</button>
+</div>
+<div class="note">※「できあがり量」は粉を溶かした後の量です。水を先に表示量まで入れる意味ではありません。</div>
+</section>
+
+<section class="card">
+<h2>③ 計算結果</h2>
+<div class="result">
+<div class="unit">必要な粉ミルク</div>
+<div class="big" id="grams">20.32 g</div>
+<div class="unit">専用スプーン換算</div>
+<div style="font-size:27px;font-weight:800;margin-top:4px" id="spoons">8 杯</div>
+<div class="metrics">
+<div class="metric"><span>1杯あたり</span><b id="scoopG">2.54g</b></div>
+<div class="metric"><span>1杯のできあがり量</span><b id="scoopMl">20ml</b></div>
+</div>
+</div>
+<div id="fractionWarn" class="warn hidden"></div>
+<div class="note">表示は選択商品の公表基準からの換算値です。実際の調乳では必ず商品の缶・箱に記載された専用スプーンと調乳方法に従ってください。スプーンの端数を目分量で量らないでください。</div>
+<button class="primary" id="save" style="margin-top:14px">この計算を履歴に保存</button>
+</section>
+
+<div class="tabs">
+<button class="active" data-tab="history">履歴</button>
+<button data-tab="custom">商品を追加</button>
+</div>
+<section class="card" id="historyPanel">
+<h2>最近の計算</h2><div id="historyList"></div>
+<button class="small" id="clearHistory" style="margin-top:12px">履歴を消去</button>
+</section>
+<section class="card hidden" id="customPanel">
+<h2>自分の商品を登録</h2>
+<p class="note">缶・箱の表示を確認して入力してください。登録内容はこのスマホのブラウザ内に保存されます。</p>
+<label>メーカー・商品名</label><input id="customName" placeholder="例：〇〇ミルク">
+<div class="grid2">
+<div><label>専用スプーン1杯（g）</label><input id="customG" type="number" min="0.1" step="0.01" placeholder="例：2.6"></div>
+<div><label>1杯のできあがり量（ml）</label><input id="customMl" type="number" min="1" step="1" placeholder="例：20"></div>
+</div>
+<label>公式表示・確認メモ（任意）</label><input id="customSource" placeholder="例：缶側面を2026年12月に確認">
+<button class="primary" id="addProduct" style="margin-top:14px">商品を登録</button>
+<div class="note">登録した基準に誤りがあると計算結果も誤ります。必ず現物パッケージの表示を確認してください。</div>
+</section>
+<footer>
+本アプリは計量換算の補助ツールです。授乳量や回数を決めるものではありません。<br>
+調乳・保存・飲ませ方は各メーカーの最新表示、医師・助産師等の指示を優先してください。
+</footer>
+</main>
+<script>
+const baseProducts = [
+{id:"icreo",name:"アイクレオ｜バランスミルク",g:2.54,ml:20,source:"江崎グリコ公式FAQ・商品情報",url:"https://cp.glico.com/icreo/faq/"},
+{id:"meiji",name:"明治｜ほほえみ（粉）",g:2.7,ml:20,source:"明治公式・ほほえみの使い方",url:"https://www.meiji.co.jp/baby/hohoemi/powder/usage/"},
+{id:"morinaga",name:"森永｜はぐくみ",g:2.6,ml:20,source:"森永乳業公式商品情報",url:"https://kenko.morinagamilk.co.jp/Form/Product/ProductDetail.aspx?cat=002001&pid=0002000602&shop=0"},
+{id:"wakodo",name:"和光堂｜はいはい",g:2.6,ml:20,source:"和光堂公式・はいはいの作り方",url:"https://www.wakodo.co.jp/product/milk/haihai/howtomake.html"},
+{id:"pure",name:"雪印メグミルク｜ぴゅあ",g:2.6,ml:20,source:"雪印メグミルク公式・ぴゅあの作り方",url:"https://www.meg-snow.com/snowbaby/product/pure/babymilk-pure"},
+{id:"sukoyaka",name:"雪印ビーンスターク｜すこやかM1",g:2.6,ml:20,source:"雪印ビーンスターク公式商品情報",url:"https://www.beanstalksnow.co.jp/babymom/sukoyaka_p/"}
+];
+const $=id=>document.getElementById(id);
+const read=(key, fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+let custom=read("milk_custom",[]), history=read("milk_history",[]);
+let products=[...baseProducts,...custom];
+function populate(){
+ const sel=$("product"), old=sel.value;
+ sel.innerHTML="";
+ products.forEach(p=>{let o=document.createElement("option");o.value=p.id;o.textContent=p.name;sel.append(o)});
+ if(products.some(p=>p.id===old))sel.value=old;
+ update();
+}
+function current(){return products.find(p=>p.id===$("product").value)||products[0]}
+function update(){
+ const p=current(), vol=Math.max(20,Math.min(1000,Number($("volume").value)||20));
+ $("volume").value=vol;
+ const ratio=vol/p.ml, grams=ratio*p.g, spoons=ratio;
+ $("grams").textContent=grams.toFixed(2)+" g";
+ $("spoons").textContent=(Number.isInteger(spoons)?spoons:spoons.toFixed(2))+" 杯";
+ $("scoopG").textContent=p.g+"g"; $("scoopMl").textContent=p.ml+"ml";
+ $("productInfo").innerHTML=`基準：専用スプーンすりきり1杯 ${p.g}g → できあがり ${p.ml}ml<br><a href="${p.url||'#'}" target="_blank" rel="noopener">基準の確認先：${p.source||"登録時の確認メモ"}</a>`;
+ const warn=$("fractionWarn");
+ if(!Number.isInteger(spoons)){
+   warn.classList.remove("hidden");
+   warn.textContent=`計算上は ${spoons.toFixed(2)} 杯です。専用スプーンで端数を目分量にせず、メーカーが案内する作り方・量を確認してください。`;
+ }else warn.classList.add("hidden");
+}
+function renderHistory(){
+ const el=$("historyList");el.innerHTML="";
+ if(!history.length){el.textContent="まだ履歴はありません。";return}
+ history.slice(0,20).forEach(h=>{
+  const d=document.createElement("div");d.className="history-item";
+  const left=document.createElement("span");left.textContent=`${h.date}｜${h.name}`;
+  const right=document.createElement("b");right.textContent=`${h.volume}ml · ${h.grams}g`;
+  d.append(left,right);el.append(d);
+ });
+}
+$("volume").addEventListener("input",update);
+$("product").addEventListener("change",update);
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{$("volume").value=Number($("volume").value||0)+Number(b.dataset.add);update()}));
+$("save").addEventListener("click",()=>{
+ const p=current(),v=Number($("volume").value),g=(v/p.ml*p.g).toFixed(2);
+ history.unshift({date:new Date().toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}),name:p.name,volume:v,grams:g});
+ history=history.slice(0,50);localStorage.setItem("milk_history",JSON.stringify(history));renderHistory();
+});
+$("clearHistory").addEventListener("click",()=>{if(confirm("履歴をすべて消去しますか？")){history=[];localStorage.setItem("milk_history","[]");renderHistory()}});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ $("historyPanel").classList.toggle("hidden",b.dataset.tab!=="history");
+ $("customPanel").classList.toggle("hidden",b.dataset.tab!=="custom");
+}));
+$("addProduct").addEventListener("click",()=>{
+ const name=$("customName").value.trim(),g=Number($("customG").value),ml=Number($("customMl").value);
+ if(!name||!(g>0)||!(ml>0)){alert("商品名、スプーンのg数、できあがりmlを正しく入力してください。");return}
+ const p={id:"custom_"+Date.now(),name,g,ml,source:$("customSource").value.trim()||"ユーザー登録（パッケージ要確認）",url:""};
+ custom.push(p);localStorage.setItem("milk_custom",JSON.stringify(custom));products=[...baseProducts,...custom];
+ populate();$("product").value=p.id;update();alert("商品を登録しました。");
+ $("customName").value=$("customG").value=$("customMl").value=$("customSource").value="";
+});
+populate();renderHistory();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{})); }
+</script>
+</body></html>

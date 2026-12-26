@@ -1,0 +1,14 @@
+{
+  "name": "Milk Calculator｜ミルク計量アシスト",
+  "short_name": "Milk Calc",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7efe5",
+  "theme_color": "#f7efe5",
+  "lang": "ja",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
